@@ -310,17 +310,38 @@ class General_model extends CI_Model
 
         $bindings = array();
         $search = trim((string) $search);
+
         if ($search !== '') {
-            $sql .= " AND (
-                users.full_name LIKE ? OR
-                users.phone LIKE ? OR
-                vehicles.name LIKE ? OR
-                vehicles.registration_no LIKE ? OR
-                bookings.pickup_location LIKE ? OR
-                bookings.drop_location LIKE ?
-            )";
-            $like = '%' . $search . '%';
-            $bindings = array_merge($bindings, array($like, $like, $like, $like, $like, $like));
+            // Same format as format_booking_code(): BK-ddmmyy-0001
+            $booking_code_sql = "CONCAT('BK-', DATE_FORMAT(bookings.created_at, '%d%m%y'), '-', IF(bookings.id < 10000, LPAD(bookings.id, 4, '0'), CAST(bookings.id AS CHAR)))";
+
+            // Full booking code found anywhere in the search text
+            // (e.g. "BK-101026-1153" or "BK-101026-1153 – VERNA 1756")
+            if (preg_match('/BK-?\d{6}-?\d{4,}/i', $search, $matches)) {
+                $code = preg_replace('/^BK-?(\d{6})-?(\d+)$/i', 'BK-$1-$2', $matches[0]);
+                $sql .= " AND " . $booking_code_sql . " = ?";
+                $bindings[] = strtoupper($code);
+            } else {
+                $like = '%' . $search . '%';
+
+                $sql .= " AND (
+                    " . $booking_code_sql . " LIKE ? OR
+                    users.full_name LIKE ? OR
+                    users.phone LIKE ? OR
+                    vehicles.name LIKE ? OR
+                    vehicles.registration_no LIKE ? OR
+                    bookings.pickup_location LIKE ? OR
+                    bookings.drop_location LIKE ?";
+                $bindings = array_merge($bindings, array($like, $like, $like, $like, $like, $like, $like));
+
+                // Pure number (e.g. "1153") also matches the booking row id directly
+                if (ctype_digit($search)) {
+                    $sql .= " OR bookings.id = ?";
+                    $bindings[] = (int) $search;
+                }
+
+                $sql .= ")";
+            }
         }
 
         return array($sql, $bindings);
