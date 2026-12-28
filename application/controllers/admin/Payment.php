@@ -84,6 +84,7 @@ class Payment extends Admin_Controller
                 'booking_id' => (int) $request['booking_id'],
                 'payment_type' => !empty($request['payment_type']) ? $request['payment_type'] : 'advance',
                 'amount' => (float) $request['amount'],
+                'payment_date' => date('Y-m-d'),
                 'payment_mode' => !empty($request['payment_mode']) ? $request['payment_mode'] : 'UPI',
                 'reference_no' => !empty($request['reference_no']) ? $request['reference_no'] : '',
                 'notes' => 'Customer receipt approved by admin.',
@@ -133,12 +134,26 @@ class Payment extends Admin_Controller
         redirect('admin/payments/requests');
     }
 
+    private function resolve_payment_date($raw_date)
+    {
+        $raw_date = trim((string) $raw_date);
+        if ($raw_date !== '') {
+            $parsed = DateTime::createFromFormat('Y-m-d', $raw_date);
+            if ($parsed && $parsed->format('Y-m-d') === $raw_date) {
+                return $raw_date;
+            }
+        }
+
+        return date('Y-m-d');
+    }
+
     public function store()
     {
         $payload = array(
             'booking_id' => (int) $this->input->post('booking_id'),
             'payment_type' => trim($this->input->post('payment_type', true)),
             'amount' => (float) $this->input->post('amount'),
+            'payment_date' => $this->resolve_payment_date($this->input->post('payment_date', true)),
             'other_expenses' => (float) $this->input->post('other_expenses') ?: 0.00,
             'payment_mode' => trim($this->input->post('payment_mode', true)),
             'reference_no' => trim($this->input->post('reference_no', true)),
@@ -149,13 +164,25 @@ class Payment extends Admin_Controller
 
         $this->General_model->insert('payments', $payload);
         $this->General_model->sync_booking_status_from_payment((int) $payload['booking_id']);
-        $this->session->set_flashdata('success', 'Payment recorded successfully.');
 
         $redirect_to = trim($this->input->post('redirect_to', true));
         if ($redirect_to === 'admin/bookings') {
+            $booking_id = (int) $payload['booking_id'];
+            $booking = $this->General_model->get_row('bookings', array('id' => $booking_id));
+            $total_paid = (float) $this->db->select_sum('amount')->where('booking_id', $booking_id)->get('payments')->row()->amount;
+            $total_fare = !empty($booking['amount']) ? (float) $booking['amount'] : 0.0;
+
+            if ($total_fare > 0 && $total_paid >= $total_fare) {
+                $this->session->set_flashdata('bill_url', base_url('admin/bookings/bill/' . $booking_id . '?auto_print=1'));
+                $this->session->set_flashdata('success', 'Full payment recorded! Bill PDF opened in a new tab.');
+                redirect('admin/bookings');
+            }
+
+            $this->session->set_flashdata('success', 'Payment recorded successfully.');
             redirect('admin/bookings');
         }
 
+        $this->session->set_flashdata('success', 'Payment recorded successfully.');
         redirect('admin/payments/requests');
     }
 
@@ -287,6 +314,7 @@ class Payment extends Admin_Controller
 
         $booking_id = (int) $this->input->post('booking_id');
         $amount = (float) $this->input->post('amount');
+        $payment_date = $this->resolve_payment_date($this->input->post('payment_date', true));
         $other_expenses = (float) $this->input->post('other_expenses') ?: 0.00;
         $notes = trim($this->input->post('notes', true));
 
@@ -357,6 +385,7 @@ class Payment extends Admin_Controller
                 'booking_id' => $booking_id,
                 'payment_type' => 'payment',
                 'amount' => $payable_amount,
+                'payment_date' => $payment_date,
                 'other_expenses' => $other_expenses,
                 'payment_mode' => 'Razorpay',
                 'reference_no' => $razorpay_payment_id,
@@ -391,6 +420,9 @@ class Payment extends Admin_Controller
         $this->output->set_output(json_encode(array(
             'success' => true,
             'redirect' => base_url('admin/bookings'),
+            'bill_url' => $is_fully_paid
+                ? base_url('admin/bookings/bill/' . $booking_id . '?auto_print=1')
+                : '',
         )));
     }
 }

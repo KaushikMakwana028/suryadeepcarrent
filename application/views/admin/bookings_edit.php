@@ -397,11 +397,11 @@
             var kmMode = admIsKmBooking();
             document.getElementById('adm_km_wrap').style.display = kmMode ? '' : 'none';
             document.getElementById('adm_hrs_wrap').style.display = kmMode ? 'none' : '';
-            document.getElementById('adm_pickup_time_wrap').style.display = kmMode ? 'none' : '';
-            document.getElementById('adm_return_time_wrap').style.display = kmMode ? 'none' : '';
+            document.getElementById('adm_pickup_time_wrap').style.display = '';
+            document.getElementById('adm_return_time_wrap').style.display = '';
             document.getElementById('adm_hours_dur_wrap').style.display = kmMode ? 'none' : '';
-            document.getElementById('adm_pickup_time').required = !kmMode;
-            document.getElementById('adm_return_time').required = !kmMode;
+            document.getElementById('adm_pickup_time').required = true;
+            document.getElementById('adm_return_time').required = true;
             document.getElementById('adm_hours_slot').required = !kmMode;
             document.getElementById('adm_estimated_km').required = kmMode;
 

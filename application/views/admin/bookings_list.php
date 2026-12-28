@@ -1586,15 +1586,15 @@ unset($booking);
                                             <?php endif; ?>
                                         </a>
 
-                                        <!-- Collect / Summary -->
+                                        <!-- Collect / Bill PDF -->
                                         <?php if ($has_balance): ?>
                                             <button class="bk-action-btn bk-icon-btn bk-collect-action-btn js-bk-collect" type="button" title="Collect Payment (Balance: Rs <?php echo number_format((float) $booking['balance_amount'], 2); ?>)">
                                                 <i class="ti ti-coin-rupee"></i>
                                             </button>
                                         <?php else: ?>
-                                            <button class="bk-action-btn bk-icon-btn js-bk-view" type="button" title="View Summary">
-                                                <i class="ti ti-file-description"></i>
-                                            </button>
+                                            <a class="bk-action-btn bk-icon-btn blue" href="<?php echo base_url('admin/bookings/bill/' . (int) $booking['id']); ?>" target="_blank" title="Generate / View Bill PDF">
+                                                <i class="ti ti-file-invoice"></i>
+                                            </a>
                                         <?php endif; ?>
 
                                         <!-- WhatsApp -->
@@ -1779,6 +1779,15 @@ unset($booking);
                     Payment Reminder
                 </button>
 
+                <a class="bk-btn-primary"
+                    href="#"
+                    target="_blank"
+                    id="bkDetailBillBtn"
+                    style="display:none;">
+                    <i class="ti ti-file-invoice" style="font-size:16px;"></i>
+                    <span>Bill PDF</span>
+                </a>
+
                 <button class="bk-btn-primary bk-detail-collect-highlight"
                     type="button"
                     id="bkDetailCollectBtn">
@@ -1920,17 +1929,23 @@ unset($booking);
                 <input type="hidden" name="payment_type" value="payment">
                 <input type="hidden" name="redirect_to" value="admin/bookings">
 
-                <!-- Amount to Collect Field -->
-                <div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                        <label style="margin:0;font-size:12px;font-weight:700;color:#1e293b;text-transform:none;letter-spacing:normal;">Amount to Collect</label>
-                        <span id="bkCAutoFillBadge" style="font-size:11px;font-weight:600;color:#2563eb;cursor:pointer;background:#eff6ff;padding:2px 8px;border-radius:6px;border:1px solid #bfdbfe;transition:all 0.15s ease;">
-                            ⚡ Full Balance
-                        </span>
+                <!-- Amount to Collect & Collection Date -->
+                <div class="bk-collect-grid" style="grid-template-columns:1.4fr 1fr;gap:12px;align-items:end;">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                            <label style="margin:0;font-size:12px;font-weight:700;color:#1e293b;text-transform:none;letter-spacing:normal;">Amount to Collect</label>
+                            <span id="bkCAutoFillBadge" style="font-size:11px;font-weight:600;color:#2563eb;cursor:pointer;background:#eff6ff;padding:2px 8px;border-radius:6px;border:1px solid #bfdbfe;transition:all 0.15s ease;">
+                                ⚡ Full Balance
+                            </span>
+                        </div>
+                        <div class="bk-input-currency-wrap">
+                            <span class="bk-currency-symbol">₹</span>
+                            <input type="number" step="0.01" min="0" name="amount" id="bkCAmountInput" required class="bk-input-amount" placeholder="0.00">
+                        </div>
                     </div>
-                    <div class="bk-input-currency-wrap">
-                        <span class="bk-currency-symbol">₹</span>
-                        <input type="number" step="0.01" min="0" name="amount" id="bkCAmountInput" required class="bk-input-amount" placeholder="0.00">
+                    <div>
+                        <label for="bkCPaymentDate" style="margin:0 0 6px;display:block;font-size:12px;font-weight:700;color:#1e293b;text-transform:none;letter-spacing:normal;">Collection Date</label>
+                        <input type="date" name="payment_date" id="bkCPaymentDate" value="<?php echo date('Y-m-d'); ?>" required style="height:46px;border-radius:10px;font-size:13px;font-weight:600;padding:0 12px;">
                     </div>
                 </div>
 
@@ -2032,6 +2047,7 @@ unset($booking);
         var detailModal = document.getElementById('bkDetailModal');
         var collectModal = document.getElementById('bkCollectModal');
         var detailCollectBtn = document.getElementById('bkDetailCollectBtn');
+        var detailBillBtn = document.getElementById('bkDetailBillBtn');
         var detailWhatsappBtn = document.getElementById('bkDetailWhatsappBtn');
         var detailReminderBtn = document.getElementById('bkDetailReminderBtn');
         var detailNote = document.getElementById('bkDetailNote');
@@ -2408,6 +2424,16 @@ unset($booking);
                 }
             }
 
+            if (detailBillBtn) {
+                if (!hasBalance && totalAmount > 0 && currentCollect.bookingId) {
+                    detailBillBtn.href = '<?php echo base_url('admin/bookings/bill/'); ?>' + currentCollect.bookingId;
+                    detailBillBtn.style.display = 'inline-flex';
+                } else {
+                    detailBillBtn.href = '#';
+                    detailBillBtn.style.display = 'none';
+                }
+            }
+
             if (detailReminderBtn && currentCollect.customerPhone && hasBalance) {
                 detailReminderBtn.style.display = 'inline-flex';
             } else if (detailReminderBtn) {
@@ -2513,6 +2539,14 @@ unset($booking);
             document.getElementById('bkCBalance').textContent = fmt(data.balance || 0);
             if (amountInput) {
                 amountInput.value = parseFloat(data.balance || '0').toFixed(2);
+            }
+            var paymentDateInput = document.getElementById('bkCPaymentDate');
+            if (paymentDateInput) {
+                var now = new Date();
+                var yyyy = now.getFullYear();
+                var mm = String(now.getMonth() + 1).padStart(2, '0');
+                var dd = String(now.getDate()).padStart(2, '0');
+                paymentDateInput.value = yyyy + '-' + mm + '-' + dd;
             }
             if (collectNote) {
                 var nextPaid = parseFloat(data.paid || 0) + parseFloat(data.balance || 0);
@@ -2628,6 +2662,7 @@ unset($booking);
 
                 var bookingId = document.getElementById('bkCBookingId').value;
                 var amountVal = parseFloat(amountInput ? amountInput.value : '0') || 0;
+                var paymentDateVal = document.getElementById('bkCPaymentDate') ? document.getElementById('bkCPaymentDate').value : '';
                 var otherExpenses = parseFloat(document.getElementById('bkCOtherExpenses') ? document.getElementById('bkCOtherExpenses').value : '0') || 0;
                 var notesVal = document.getElementById('bkCNotes') ? document.getElementById('bkCNotes').value : '';
 
@@ -2679,6 +2714,7 @@ unset($booking);
                             var verifyData = new FormData();
                             verifyData.append('booking_id', bookingId);
                             verifyData.append('amount', amountVal);
+                            verifyData.append('payment_date', paymentDateVal);
                             verifyData.append('other_expenses', otherExpenses);
                             verifyData.append('notes', notesVal);
                             verifyData.append('razorpay_payment_id', response.razorpay_payment_id || '');
@@ -2693,7 +2729,10 @@ unset($booking);
                             .then(function(vData) {
                                 if (overlay) overlay.style.display = 'none';
                                 if (vData.success) {
-                                    window.location.reload();
+                                    if (vData.bill_url) {
+                                        window.open(vData.bill_url, '_blank', 'noopener');
+                                    }
+                                    window.location.href = vData.redirect || window.location.href;
                                 } else {
                                     alert(vData.message || 'Payment verification failed. Please contact support.');
                                 }
@@ -2735,6 +2774,14 @@ unset($booking);
 
     })();
 </script>
+<?php $flash_bill_url = $this->session->flashdata('bill_url'); ?>
+<?php if (!empty($flash_bill_url)): ?>
+<script>
+    window.addEventListener('load', function() {
+        window.open('<?php echo html_escape($flash_bill_url); ?>', '_blank', 'noopener');
+    });
+</script>
+<?php endif; ?>
 
 <!-- Razorpay Checkout SDK for Admin Portal -->
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>

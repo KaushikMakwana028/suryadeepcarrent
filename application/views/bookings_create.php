@@ -869,11 +869,11 @@
             var kmMode = isKmBooking();
             if (kmFields) kmFields.style.display = kmMode ? '' : 'none';
             if (hoursFields) hoursFields.style.display = kmMode ? 'none' : '';
-            if (pickupTimeWrap) pickupTimeWrap.style.display = kmMode ? 'none' : '';
-            if (returnTimeWrap) returnTimeWrap.style.display = kmMode ? 'none' : '';
+            if (pickupTimeWrap) pickupTimeWrap.style.display = '';
+            if (returnTimeWrap) returnTimeWrap.style.display = '';
             if (hoursDurationWrap) hoursDurationWrap.style.display = kmMode ? 'none' : '';
-            if (pickupTimeInp) pickupTimeInp.required = !kmMode;
-            if (returnTimeInp) returnTimeInp.required = !kmMode;
+            if (pickupTimeInp) pickupTimeInp.required = true;
+            if (returnTimeInp) returnTimeInp.required = true;
             if (slotSel) slotSel.required = !kmMode;
             if (kmInput) kmInput.required = kmMode;
             updateVehicleBookingNote();

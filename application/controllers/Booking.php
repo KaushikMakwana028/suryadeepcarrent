@@ -195,4 +195,39 @@ class Booking extends MY_Controller
         $this->session->set_flashdata('success', 'Incomplete booking cancelled successfully.');
         redirect('dashboard');
     }
+
+    public function bill($booking_id = 0, $token = '')
+    {
+        $booking_id = (int) $booking_id;
+        $expected_token = app_booking_bill_token($booking_id);
+
+        if ($booking_id <= 0 || $token === '' || !hash_equals($expected_token, (string) $token)) {
+            show_404();
+        }
+
+        $rows = $this->General_model->get_bookings(array('bookings.id' => $booking_id));
+        if (empty($rows)) {
+            show_404();
+        }
+
+        $booking = $rows[0];
+        $customer = !empty($booking['customer_id'])
+            ? $this->General_model->get_user_by_id((int) $booking['customer_id'])
+            : array();
+        $vehicle = !empty($booking['vehicle_id'])
+            ? $this->General_model->get_row('vehicles', array('id' => (int) $booking['vehicle_id']))
+            : array();
+
+        $data = array(
+            'booking'        => $booking,
+            'customer'       => $customer,
+            'vehicle'        => $vehicle,
+            'payments'       => $this->General_model->get_booking_payments($booking_id),
+            'public_contact' => $this->General_model->get_public_contact_details(),
+            'auto_print'     => false,
+            'is_public_bill' => true,
+        );
+
+        $this->load->view('admin/booking_bill', $data);
+    }
 }

@@ -22,6 +22,7 @@ class General_model extends CI_Model
         $this->ensure_booking_pricing_columns();
         $this->ensure_booking_status_values();
         $this->ensure_booking_payment_columns();
+        $this->ensure_payment_date_column();
         $this->cleanup_orphan_temporary_customers();
     }
 
@@ -1792,6 +1793,17 @@ class General_model extends CI_Model
 
         if (!$this->db->field_exists('razorpay_signature', 'bookings')) {
             $this->db->query("ALTER TABLE `bookings` ADD COLUMN `razorpay_signature` VARCHAR(255) DEFAULT NULL AFTER `razorpay_payment_id`");
+        }
+    }
+
+    private function ensure_payment_date_column()
+    {
+        if (!$this->db->table_exists('payments')) {
+            return;
+        }
+
+        if (!$this->db->field_exists('payment_date', 'payments')) {
+            $this->db->query("ALTER TABLE `payments` ADD COLUMN `payment_date` DATE NULL DEFAULT NULL AFTER `amount`");
         }
     }
 

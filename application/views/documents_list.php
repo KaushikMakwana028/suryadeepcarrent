@@ -194,8 +194,9 @@ $booking_back_url .= (strpos($booking_back_url, '?') === false ? '?' : '&') . 'b
 
     /* ── Header ── */
     .tc-modal-head {
-        padding: 18px 22px 0;
+        padding: 20px 24px 14px;
         background: #ffffff;
+        border-bottom: 1px solid var(--tc-border);
         flex-shrink: 0;
         position: relative;
     }
@@ -340,9 +341,10 @@ $booking_back_url .= (strpos($booking_back_url, '?') === false ? '?' : '&') . 'b
         transition: width 0.15s ease-out;
     }
 
-    /* ── Scrollable body — this is the main reading area, now much larger ── */
+    /* ── Scrollable body — clean soft surface with clause cards ── */
     .tc-modal-body {
-        padding: 20px 22px 14px;
+        padding: 18px 24px 14px;
+        background: #f8fafc;
         overflow-y: auto;
         flex: 1;
         min-height: 0;
@@ -352,7 +354,7 @@ $booking_back_url .= (strpos($booking_back_url, '?') === false ? '?' : '&') . 'b
     }
 
     .tc-modal-body::-webkit-scrollbar {
-        width: 7px;
+        width: 6px;
     }
 
     .tc-modal-body::-webkit-scrollbar-thumb {
@@ -364,51 +366,50 @@ $booking_back_url .= (strpos($booking_back_url, '?') === false ? '?' : '&') . 'b
         background: transparent;
     }
 
-    /* ── Points list — cleaner "document clause" styling, bigger type ── */
+    /* ── Points list — crisp clause cards ── */
     .tc-points-list {
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        padding-bottom: 8px;
+        gap: 10px;
+        padding-bottom: 6px;
     }
 
     .tc-point-card {
         display: flex;
         align-items: flex-start;
         gap: 14px;
-        padding: 16px 4px;
-        border-bottom: 1px solid rgba(23, 53, 92, 0.08);
+        padding: 14px 16px;
+        background: #ffffff;
+        border: 1px solid rgba(23, 53, 92, 0.08);
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
         animation: tc-fade-in 0.32s ease both;
     }
 
-    .tc-point-card:last-child {
-        border-bottom: none;
-    }
-
     .tc-point-num {
-        min-width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        background: #f3f6fb;
+        min-width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: #eff6ff;
         color: var(--accent);
         font-weight: 800;
-        font-size: 13.5px;
+        font-size: 13px;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        border: 1px solid rgba(35, 94, 167, 0.14);
+        border: 1px solid rgba(35, 94, 167, 0.16);
         margin-top: 1px;
     }
 
     .tc-point-text {
-        font-size: 15.5px;
-        line-height: 1.75;
+        font-size: 14.5px;
+        line-height: 1.7;
         color: var(--ink-2);
         margin: 0;
         flex: 1;
         overflow-wrap: anywhere;
-        letter-spacing: 0.1px;
+        letter-spacing: normal;
     }
 
     .tc-point-text strong {
@@ -501,10 +502,11 @@ $booking_back_url .= (strpos($booking_back_url, '?') === false ? '?' : '&') . 'b
 
     /* ── Sticky footer ── */
     .tc-modal-foot {
-        padding: 14px 22px;
-        padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-        background: #f8fafd;
+        padding: 16px 24px;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        background: #ffffff;
         border-top: 1px solid var(--tc-border);
+        box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.05);
         display: flex;
         flex-direction: column;
         gap: 12px;
@@ -513,14 +515,16 @@ $booking_back_url .= (strpos($booking_back_url, '?') === false ? '?' : '&') . 'b
 
     .tc-agree-card {
         display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 13px 14px;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
         border-radius: 12px;
-        background: #ffffff;
+        background: #f8fafd;
         border: 1.5px solid rgba(23, 53, 92, 0.15);
         cursor: pointer;
         user-select: none;
+        text-transform: none;
+        letter-spacing: normal;
         transition: all 0.18s ease;
     }
 
@@ -555,9 +559,11 @@ $booking_back_url .= (strpos($booking_back_url, '?') === false ? '?' : '&') . 'b
 
     .tc-agree-label {
         font-size: 13.5px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--ink);
         line-height: 1.5;
+        text-transform: none;
+        letter-spacing: normal;
         cursor: pointer;
         margin: 0;
     }
@@ -918,10 +924,10 @@ $booking_back_url .= (strpos($booking_back_url, '?') === false ? '?' : '&') . 'b
             <div class="tc-toolbar-row">
                 <div class="tc-lang-switcher">
                     <button type="button" class="tc-lang-btn active" id="tcLangEn" onclick="switchTcLang('en')">
-                        <span>🇬🇧</span> English
+                        English
                     </button>
                     <button type="button" class="tc-lang-btn" id="tcLangGu" onclick="switchTcLang('gu')">
-                        <span>🇮🇳</span> ગુજરાતી
+                        ગુજરાતી
                     </button>
                 </div>
                 <div class="tc-progress-text" id="tcProgressText">Clause <b>1</b> of 11</div>
